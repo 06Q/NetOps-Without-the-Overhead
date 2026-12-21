@@ -1,4 +1,4 @@
-# network-automation
+# NetOps without the overhead
 
 Multi-vendor (Cisco IOS-XE, Juniper Junos, Arista EOS) network automation built on
 **data -> templates -> Ansible -> Git**.
