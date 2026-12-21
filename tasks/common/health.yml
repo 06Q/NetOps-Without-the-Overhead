@@ -1,0 +1,9 @@
+---
+# Needs reachable. Produces report in universal format.
+
+- name: Collect device state
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/{{ vendor }}/collect.yml"
+  when: reachable | bool
+
+- name: Evaluate health rules
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/report.yml"

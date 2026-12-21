@@ -1,0 +1,29 @@
+{# routing_ospf / routing_bgp come from configure.yml (capability check); default = allowed #}
+{% set do_ospf = host_ospf and (routing_ospf | default(true)) %}
+{% set do_bgp = host_bgp and (routing_bgp | default(true)) %}
+{% if do_ospf or do_bgp %}
+ip routing
+{% endif %}
+{% if do_ospf %}
+router ospf {{ host_ospf.process_id }}
+   router-id {{ host_ospf.router_id }}
+{% for p in host_ospf.passive_interfaces | default([]) %}
+   passive-interface {{ p }}
+{% endfor %}
+{% endif %}
+{% if do_ospf %}
+{% for area in host_ospf.areas %}
+{% for ifname in area.interfaces %}
+interface {{ ifname }}
+   ip ospf area {{ area.id }}
+{% endfor %}
+{% endfor %}
+{% endif %}
+{% if do_bgp %}
+router bgp {{ host_bgp.asn }}
+   router-id {{ host_bgp.router_id }}
+{% for n in host_bgp.neighbors %}
+   neighbor {{ n.ip }} remote-as {{ n.remote_as }}
+   neighbor {{ n.ip }} description {{ n.description | default(n.ip) }}
+{% endfor %}
+{% endif %}

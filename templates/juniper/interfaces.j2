@@ -1,0 +1,23 @@
+{# effective_features comes from tasks/common/capability_check.yml; without it everything is allowed #}
+{% set can_vlan = 'vlans' in (effective_features | default(['vlans'])) %}
+{% for iface in host_interfaces %}
+set interfaces {{ iface.name }} description "{{ iface.description | default(iface.name) }}"
+{% if iface.mode == 'routed' %}
+set interfaces {{ iface.name }} unit 0 family inet address {{ iface.ip }}
+{% elif iface.mode == 'access' and can_vlan %}
+set interfaces {{ iface.name }} unit 0 family ethernet-switching interface-mode access
+set interfaces {{ iface.name }} unit 0 family ethernet-switching vlan members {{ iface.access_vlan }}
+{% elif iface.mode == 'trunk' and can_vlan %}
+set interfaces {{ iface.name }} unit 0 family ethernet-switching interface-mode trunk
+{% for v in iface.allowed_vlans %}
+set interfaces {{ iface.name }} unit 0 family ethernet-switching vlan members {{ v }}
+{% endfor %}
+{% elif iface.mode in ['access', 'trunk'] %}
+# switchport mode {{ iface.mode }} skipped: VLANs are not supported on this device type
+{% endif %}
+{% if iface.enabled | default(true) %}
+delete interfaces {{ iface.name }} disable
+{% else %}
+set interfaces {{ iface.name }} disable
+{% endif %}
+{% endfor %}

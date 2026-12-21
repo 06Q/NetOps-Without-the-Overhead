@@ -1,0 +1,27 @@
+---
+# What each device TYPE can configure and validate.
+# Read by tasks/common/capability_check.yml (load it in vars_files with the other data files).
+#
+# Features: base (NTP/DNS/syslog/SNMP/AAA), vlans, interfaces, ospf, bgp, mac_table
+# Lookup order: by_role[<role>]  ->  by_type[<device type>]
+# Device type = the `device_type` host var if set, else the inventory group:
+#   routers -> router, switches -> switch, firewalls -> firewall
+#   (set `device_type: l3_switch` in inventory/host_vars/<host>.yml for a routing switch).
+# Per-device tweaks (devices.yml `vars:` or host_vars):  device_type: l3_switch,
+#   capability_exclude: [bgp],  manage_vlans: false
+capabilities:
+  known_features: [base, vlans, interfaces, ospf, bgp, mac_table]
+  by_type:
+    router:    [base, interfaces, ospf, bgp]
+    switch:    [base, vlans, interfaces, mac_table]
+    l3_switch: [base, vlans, interfaces, ospf, mac_table]
+    firewall:  [base, interfaces]
+  by_role: {}            # e.g.  core: [base, interfaces, ospf, bgp]   (wins over by_type)
+  # Features a VENDOR (cisco/juniper/arista) or PLATFORM (iosxe, asa, veos, ...) cannot do, on top of its type.
+  platform_unsupported:
+    cisco: []
+    juniper: []
+    arista: []
+    # The cisco templates/tasks are IOS syntax and use cisco.ios modules, which an ASA does not understand
+    # (it needs cisco.asa and its own templates). Remove this line once ASA templates exist.
+    asa: [base, interfaces]

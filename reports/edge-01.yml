@@ -1,0 +1,21 @@
+collection:
+  errors: []
+  successful: true
+device: edge-01
+device_type: router
+health:
+  cpu: 3
+  memory: 34
+  reachable: true
+interfaces:
+  down: 0
+issues: []
+not_applicable:
+- vlans
+- mac_table
+role: edge
+routing:
+  bgp_neighbors: 0
+  ospf_neighbors: 0
+status: OK
+vendor: cisco

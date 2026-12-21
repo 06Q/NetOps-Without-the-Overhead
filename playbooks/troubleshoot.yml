@@ -1,0 +1,30 @@
+---
+# Universal health report for every device (never fails on a sick device; it reports it).
+#   ansible-playbook playbooks/troubleshoot.yml [--limit core-01]
+# Output: reports/<host>.yml (universal format) and reports/<host>.raw.txt (raw vendor output).
+- name: Collect health data
+  hosts: network
+  gather_facts: false
+  vars_files:
+    - ../data/devices.yml
+    - ../data/capabilities.yml
+    - ../data/vlans.yml
+    - ../data/interfaces.yml
+    - ../data/routing.yml
+  tasks:
+    - name: Preflight (records reachability, does not fail)
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/preflight.yml"
+    - name: Capability check (only collect what the device type can have)
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/capability_check.yml"
+      vars:
+        wanted_features: []
+    - name: Collect and evaluate
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/health.yml"
+
+- name: Write reports
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Save reports and print summary
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/write_reports.yml"

@@ -1,0 +1,30 @@
+---
+# Collect running configs into backups/<host>.cfg (one stable file per device -> clean git history).
+#   ansible-playbook playbooks/backup.yml [--limit core-01] [-e git_commit_backups=true]
+- name: Back up device configurations
+  hosts: network
+  gather_facts: false
+  vars_files:
+    - ../data/devices.yml
+    - ../data/vlans.yml
+    - ../data/interfaces.yml
+    - ../data/routing.yml
+  tasks:
+    - name: Preflight
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/require_reachable.yml"
+    - name: Backup
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/backup.yml"
+
+- name: Commit backups to Git (optional)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Commit backups/ if anything changed
+      ansible.builtin.shell: |
+        git add backups/
+        git diff --cached --quiet -- backups/ || git commit -m "backup: $(date -u +%FT%TZ)" -- backups/
+      args:
+        chdir: "{{ playbook_dir }}/.."
+      changed_when: false
+      when: git_commit_backups | bool

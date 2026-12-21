@@ -1,0 +1,43 @@
+---
+- name: Record per-command results
+  vars:
+    _res: "{{ _cmd.results | default([]) }}"
+    _successful: >-
+      {{
+        _res
+        | selectattr('failed', 'undefined')
+        | list
+        +
+        (
+          _res
+          | selectattr('failed', 'defined')
+          | rejectattr('failed')
+          | list
+        )
+      }}
+    _failed: >-
+      {{
+        _res
+        | selectattr('failed', 'defined')
+        | selectattr('failed')
+        | list
+      }}
+
+  ansible.builtin.set_fact:
+    collect_ok: "{{ _successful | length > 0 }}"
+    collect_partial: "{{ (_successful | length > 0) and (_failed | length > 0) }}"
+    collect_errors: "{{ _failed | map(attribute='item.key') | list }}"
+
+    outputs: >-
+      {{
+        dict(
+          _successful
+          | map(attribute='item.key')
+          | zip(
+              _successful
+              | map(attribute='stdout')
+              | map('join', '\n')
+            )
+          | list
+        )
+      }}

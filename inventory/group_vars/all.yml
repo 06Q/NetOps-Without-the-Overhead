@@ -1,0 +1,47 @@
+---
+# ---- Credentials (never commit these; export them or use ansible-vault) ----
+ansible_user: "{{ lookup('ansible.builtin.env', 'NET_USER') }}"
+ansible_password: "{{ lookup('ansible.builtin.env', 'NET_PASSWORD') }}"
+
+# ---- Standard services pushed by the "base" section ----
+domain_name: lab.local
+ntp_servers: [10.0.0.2, 10.0.0.3]
+dns_servers: [10.0.0.2, 10.0.0.3]
+syslog_servers: [10.0.0.50]
+snmp:
+  location: "DC1 - Rack A1"
+  contact: "netops@example.net"
+  community: "{{ lookup('ansible.builtin.env', 'NET_SNMP_COMMUNITY') }}"
+
+# AAA is OFF by default: a wrong TACACS config can lock you out. Test on a lab device first.
+aaa_enabled: false
+tacacs_servers: [10.0.0.60, 10.0.0.61]
+tacacs_key: "{{ lookup('ansible.builtin.env', 'NET_TACACS_KEY') }}"
+
+# ---- Paths and behaviour ----
+backup_dir: "{{ playbook_dir }}/../backups"
+reports_dir: "{{ playbook_dir }}/../reports"
+git_commit_backups: false
+fail_on_drift: true
+fail_on_critical: true
+drift_ignore_vlans: [1, 1002, 1003, 1004, 1005]
+
+health_thresholds:
+  cpu_warn: 75
+  cpu_crit: 90
+  mem_warn: 80
+  mem_crit: 90
+
+# ---- Per-host slices of the source-of-truth data ----
+host_interfaces: "{{ interfaces[inventory_hostname] | default([]) }}"
+host_ospf: "{{ routing.ospf[inventory_hostname] | default({}) }}"
+host_bgp: "{{ routing.bgp[inventory_hostname] | default({}) }}"
+
+# Names of interfaces we manage and expect to be up (enabled defaults to true).
+managed_interfaces: >-
+  {{ (host_interfaces | selectattr('enabled', 'undefined') | map(attribute='name') | list)
+     + (host_interfaces | selectattr('enabled', 'defined') | selectattr('enabled') | map(attribute='name') | list) }}
+
+# Matches lines for those interfaces that show "down" anywhere (used by the health parsers).
+managed_interface_regex: >-
+  ^(?:{{ managed_interfaces | map('regex_escape') | join('|') }})\s.*\sdown

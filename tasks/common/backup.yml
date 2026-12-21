@@ -1,0 +1,4 @@
+---
+# One stable file per device (backups/<host>.cfg) so `git diff` shows config history.
+- name: Back up running configuration
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/{{ vendor }}/backup.yml"

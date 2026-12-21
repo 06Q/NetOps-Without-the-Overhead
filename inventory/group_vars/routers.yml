@@ -1,0 +1,7 @@
+---
+# Stricter thresholds for routers (replaces the whole dict from all.yml)
+health_thresholds:
+  cpu_warn: 60
+  cpu_crit: 85
+  mem_warn: 75
+  mem_crit: 90

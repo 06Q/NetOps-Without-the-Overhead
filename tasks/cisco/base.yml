@@ -1,0 +1,6 @@
+---
+- name: "base | render template and apply"
+  cisco.ios.ios_config:
+    src: "{{ playbook_dir }}/../templates/cisco/base.j2"
+    save_when: modified
+  no_log: true   # template contains SNMP community / TACACS key

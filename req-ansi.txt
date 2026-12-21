@@ -1,0 +1,11 @@
+
+# This is all freezed requirements 
+Collection            Version
+--------------------- -------
+ansible.netcommon     8.7.1  
+ansible.utils         6.1.1  
+arista.eos            12.3.0 
+cisco.asa             7.0.0  
+cisco.ios             11.6.0 
+juniper.device        2.0.8  
+junipernetworks.junos 11.1.1 

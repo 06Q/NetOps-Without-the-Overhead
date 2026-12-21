@@ -1,0 +1,78 @@
+---
+# Decide what this device TYPE can configure / validate, so a playbook never pushes or checks
+# something the device cannot do (VLANs on a router, BGP on an access switch, ...).
+#
+# Inputs (pass with `vars:` on include_tasks):
+#   wanted_features  list, optional. Features this run intends to apply (use [] for read-only runs).
+#   feature_tags     dict tag -> [features], optional. Used when wanted_features is not given:
+#                    only the tags selected with --tags (or all of them) count as wanted.
+#   capability_mode  skip (default) | strict.  -e capability_mode=strict stops the run when a
+#                    wanted feature is not supported (e.g. `--tags vlans --limit router-01`).
+# Data    : data/capabilities.yml (capabilities.by_type / by_role / platform_unsupported by vendor or platform)
+# Per host: device_type, capability_exclude: [features], manage_vlans: false
+# Outputs : device_type, effective_features, unsupported_features, na_features, skipped_command_keys
+- name: Resolve device type and effective features
+  vars:
+    _caps: "{{ capabilities | default({}) }}"
+    _group_type: >-
+      {{ 'router' if 'routers' in group_names else
+         ('switch' if 'switches' in group_names else
+          ('firewall' if 'firewalls' in group_names else 'unknown')) }}
+    _type: "{{ device_type | default(_group_type) }}"
+    _by_role: "{{ _caps.by_role | default({}) }}"
+    _by_type: "{{ _caps.by_type | default({}) }}"
+    _known: "{{ _by_role[role] if role in _by_role else (_by_type[_type] | default([])) }}"
+    _blocked: >-
+      {{ (_caps.platform_unsupported | default({})).get(vendor, [])
+         + (_caps.platform_unsupported | default({})).get(platform | default(''), [])
+         + (capability_exclude | default([]))
+         + ([] if (manage_vlans | default(true) | bool) else ['vlans']) }}
+  ansible.builtin.set_fact:
+    device_type: "{{ _type }}"
+    effective_features: "{{ _known | difference(_blocked) }}"
+
+- name: Work out what this run wants and what does not apply to this device
+  vars:
+    _tags_on: >-
+      {{ (feature_tags | default({}) | dict2items)
+         if ('all' in ansible_run_tags)
+         else (feature_tags | default({}) | dict2items | selectattr('key', 'in', ansible_run_tags) | list) }}
+    _wanted: >-
+      {{ wanted_features if wanted_features is defined
+         else (_tags_on | map(attribute='value') | flatten | unique | list) }}
+  ansible.builtin.set_fact:
+    unsupported_features: "{{ _wanted | difference(effective_features) }}"
+    na_features: "{{ (capabilities.known_features | default([])) | difference(effective_features) }}"
+    skipped_command_keys: "{{ ['vlans', 'mac_table', 'ospf', 'bgp'] | difference(effective_features) }}"
+
+- name: Check the capability mode
+  ansible.builtin.fail:
+    msg: "capability_mode must be 'skip' or 'strict', not '{{ capability_mode }}'"
+  when: capability_mode | default('skip') not in ['skip', 'strict']
+
+- name: Refuse to guess when the device type is unknown
+  ansible.builtin.fail:
+    msg: >-
+      Cannot tell what {{ inventory_hostname }} can do: device type '{{ device_type }}' and role
+      '{{ role }}' are not in data/capabilities.yml. Put the host in the routers/switches/firewalls
+      group, set device_type in its host_vars, or add the type/role to data/capabilities.yml.
+  when:
+    - role not in (capabilities.by_role | default({}))
+    - device_type not in (capabilities.by_type | default({}))
+
+- name: Strict mode - stop when this run asks for something the device cannot do
+  ansible.builtin.fail:
+    msg: >-
+      {{ inventory_hostname }} ({{ device_type }}, role {{ role }}) cannot do:
+      {{ unsupported_features | join(', ') }}. Remove the host from this run (--limit) or change
+      its device_type / data/capabilities.yml.
+  when:
+    - capability_mode | default('skip') == 'strict'
+    - unsupported_features | length > 0
+
+- name: Skip mode - say what is skipped
+  ansible.builtin.debug:
+    msg: "{{ inventory_hostname }} ({{ device_type }}): skipping {{ unsupported_features | join(', ') }} (not supported by this device type)"
+  when:
+    - capability_mode | default('skip') == 'skip'
+    - unsupported_features | length > 0

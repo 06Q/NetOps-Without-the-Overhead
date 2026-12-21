@@ -1,0 +1,6 @@
+---
+- name: Gather VLANs
+  arista.eos.eos_vlans:
+    state: gathered
+  register: _vlans
+  check_mode: false

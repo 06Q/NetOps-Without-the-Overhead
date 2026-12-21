@@ -1,0 +1,34 @@
+---
+# SOURCE OF TRUTH: which devices exist.
+# After editing, regenerate the inventory:  python scripts/inventory.py --write
+devices:
+  - hostname: dist-01
+    vendor: arista
+    platform: veos
+    role: distribution
+    management_ip: 192.168.123.11
+    vars:
+      device_type: l3_switch     # routes (OSPF, routed uplinks); see data/capabilities.yml
+
+  - hostname: core-01
+    vendor: cisco
+    platform: iosxe
+    role: core
+    management_ip: 192.168.123.12
+
+  - hostname: fw-01
+    vendor: cisco
+    platform: asa
+    role: firewall
+    management_ip: 192.168.123.13
+
+  - hostname: edge-01
+    vendor: cisco
+    platform: ios
+    role: edge
+    management_ip: 192.168.123.14
+    
+
+
+
+

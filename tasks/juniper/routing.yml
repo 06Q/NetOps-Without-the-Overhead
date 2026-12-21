@@ -1,0 +1,6 @@
+---
+- name: "routing | render template and commit"
+  junipernetworks.junos.junos_config:
+    src: "{{ playbook_dir }}/../templates/juniper/routing.j2"
+    src_format: set
+    comment: "ansible: routing"

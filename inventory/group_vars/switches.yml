@@ -1,0 +1,6 @@
+---
+health_thresholds:
+  cpu_warn: 75
+  cpu_crit: 90
+  mem_warn: 80
+  mem_crit: 90

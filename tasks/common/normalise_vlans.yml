@@ -1,0 +1,27 @@
+---
+# Input : _vlans.gathered  (same shape from ios_vlans / eos_vlans / junos_vlans)
+# Output: actual_vlans = [{id: 10, name: USERS}, ...]
+
+- name: Initialize normalized VLAN list
+  ansible.builtin.set_fact:
+    actual_vlans: []
+
+- name: Build normalized VLAN list
+  ansible.builtin.set_fact:
+    actual_vlans: >-
+      {{
+        actual_vlans + [
+          {
+            'id': item.vlan_id | int,
+            'name': item.name | default('')
+          }
+        ]
+      }}
+  loop: "{{ _vlans.gathered | default([]) }}"
+  loop_control:
+    label: "{{ item.vlan_id | default('unknown') }}"
+  when: item.vlan_id is defined
+
+- name: Debug actual VLAN structure
+  ansible.builtin.debug:
+    var: actual_vlans

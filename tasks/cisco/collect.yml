@@ -1,0 +1,12 @@
+---
+- name: Cisco | Collect IOS-XE state
+  ansible.builtin.include_tasks: iosxe_collect.yml
+  when: platform == 'iosxe'
+
+- name: Cisco | Collect IOS state
+  ansible.builtin.include_tasks: ios_collect.yml
+  when: platform == 'ios'
+
+- name: Cisco | Collect ASA state
+  ansible.builtin.include_tasks: asa_collect.yml
+  when: platform == 'asa'

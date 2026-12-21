@@ -1,0 +1,22 @@
+collection:
+  errors: []
+  successful: true
+device: core-01
+device_type: router
+health:
+  cpu: 15
+  memory: 13
+  reachable: true
+interfaces:
+  down: 0
+issues:
+- BGP 0/1 neighbors established
+not_applicable:
+- vlans
+- mac_table
+role: core
+routing:
+  bgp_neighbors: 0
+  ospf_neighbors: 0
+status: WARNING
+vendor: cisco

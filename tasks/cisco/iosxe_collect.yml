@@ -1,0 +1,71 @@
+
+---
+- name: IOS-XE | Run supported show commands
+  cisco.ios.ios_command:
+    commands:
+      - "{{ item.value }}"
+  loop: "{{ show_commands | dict2items | rejectattr('key', 'in', skipped_command_keys | default([])) | list }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: _cmd
+  ignore_errors: true
+  check_mode: false
+
+- name: IOS-XE | Record collection result
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/record_collection.yml"
+
+- name: IOS-XE | Initialize health metrics
+  ansible.builtin.set_fact:
+    device_health:
+      cpu: null
+      memory: null
+      interfaces_down: null
+      ospf_neighbors: null
+      bgp_established: null
+
+- name: IOS-XE | Derive health metrics
+  when: collect_ok | bool
+  vars:
+    _cpu: "{{ outputs.cpu | default('') }}"
+    _memory: "{{ outputs.memory | default('') }}"
+    _interfaces: "{{ outputs.interfaces | default('') }}"
+    _ospf: "{{ outputs.ospf | default('') }}"
+    _bgp: "{{ outputs.bgp | default('') }}"
+
+    _cpu_values: "{{ _cpu | regex_findall('five seconds:\\s*(\\d+)%') }}"
+    _total_values: "{{ _memory | regex_findall('Total:\\s*(\\d+)') }}"
+    _used_values: "{{ _memory | regex_findall('Used:\\s*(\\d+)') }}"
+
+    _total: "{{ _total_values | first | default(0) | int }}"
+    _used: "{{ _used_values | first | default(0) | int }}"
+
+  ansible.builtin.set_fact:
+    device_health:
+      cpu: "{{ _cpu_values | first | default(none) | int if _cpu_values | length > 0 else none }}"
+
+      memory: >-
+        {{
+          ((_used | int) * 100 // (_total | int))
+          if (_total | int) > 0 else none
+        }}
+
+      interfaces_down: >-
+        {{
+          _interfaces
+          | regex_findall(managed_interface_regex, multiline=True)
+          | length
+          if managed_interfaces | default([]) | length > 0
+          else 0
+        }}
+
+      ospf_neighbors: "{{ _ospf | regex_findall('FULL') | length }}"
+
+      bgp_established: >-
+        {{
+          _bgp
+          | regex_findall(
+              '^\\d+\\.\\d+\\.\\d+\\.\\d+\\s+.*\\s\\d+\\s*$',
+              multiline=True
+            )
+          | length
+        }}

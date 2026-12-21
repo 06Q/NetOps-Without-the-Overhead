@@ -1,0 +1,7 @@
+---
+- name: "base | render template and commit"
+  junipernetworks.junos.junos_config:
+    src: "{{ playbook_dir }}/../templates/juniper/base.j2"
+    src_format: set
+    comment: "ansible: base"
+  no_log: true   # template contains SNMP community / TACACS key

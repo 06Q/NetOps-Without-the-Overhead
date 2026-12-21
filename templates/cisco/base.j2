@@ -1,0 +1,29 @@
+hostname {{ inventory_hostname }}
+ip domain name {{ domain_name }}
+{% for s in dns_servers %}
+ip name-server {{ s }}
+{% endfor %}
+{% for s in ntp_servers %}
+ntp server {{ s }}
+{% endfor %}
+{% for s in syslog_servers %}
+logging host {{ s }}
+{% endfor %}
+logging trap informational
+snmp-server location {{ snmp.location }}
+snmp-server contact {{ snmp.contact }}
+snmp-server community {{ snmp.community }} RO
+{% if aaa_enabled %}
+aaa new-model
+{% for s in tacacs_servers %}
+tacacs server TAC-{{ loop.index }}
+ address ipv4 {{ s }}
+ key {{ tacacs_key }}
+{% endfor %}
+aaa group server tacacs+ TACACS-SERVERS
+{% for s in tacacs_servers %}
+ server name TAC-{{ loop.index }}
+{% endfor %}
+aaa authentication login default group TACACS-SERVERS local
+aaa authorization exec default group TACACS-SERVERS local
+{% endif %}

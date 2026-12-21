@@ -1,0 +1,17 @@
+---
+ansible_network_os: junipernetworks.junos.junos
+ansible_connection: ansible.netcommon.netconf
+ansible_port: 830
+ansible_become: false
+
+show_commands:
+  interfaces: show interfaces terse
+  vlans: show vlans
+  mac_table: show ethernet-switching table
+  arp: show arp no-resolve
+  routes: show route summary
+  ospf: show ospf neighbor
+  bgp: show bgp summary
+  cpu: show chassis routing-engine
+  memory: show chassis routing-engine
+  logs: show log messages | last 50

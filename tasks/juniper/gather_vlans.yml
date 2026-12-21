@@ -1,0 +1,6 @@
+---
+- name: Gather VLANs
+  junipernetworks.junos.junos_vlans:
+    state: gathered
+  register: _vlans
+  check_mode: false

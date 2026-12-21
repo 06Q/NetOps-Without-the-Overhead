@@ -1,0 +1,24 @@
+{# routing_ospf / routing_bgp come from configure.yml (capability check); default = allowed #}
+{% set do_ospf = host_ospf and (routing_ospf | default(true)) %}
+{% set do_bgp = host_bgp and (routing_bgp | default(true)) %}
+{% if do_ospf %}
+set routing-options router-id {{ host_ospf.router_id }}
+{% for area in host_ospf.areas %}
+{% for ifname in area.interfaces %}
+set protocols ospf area 0.0.0.{{ area.id }} interface {{ ifname }}.0
+{% if ifname in (host_ospf.passive_interfaces | default([])) %}
+set protocols ospf area 0.0.0.{{ area.id }} interface {{ ifname }}.0 passive
+{% endif %}
+{% endfor %}
+{% endfor %}
+{% endif %}
+{% if do_bgp %}
+set routing-options autonomous-system {{ host_bgp.asn }}
+set routing-options router-id {{ host_bgp.router_id }}
+{% for n in host_bgp.neighbors %}
+{% set grp = 'IBGP' if n.remote_as == host_bgp.asn else 'EBGP' %}
+set protocols bgp group {{ grp }} type {{ 'internal' if grp == 'IBGP' else 'external' }}
+set protocols bgp group {{ grp }} neighbor {{ n.ip }} peer-as {{ n.remote_as }}
+set protocols bgp group {{ grp }} neighbor {{ n.ip }} description "{{ n.description | default(n.ip) }}"
+{% endfor %}
+{% endif %}

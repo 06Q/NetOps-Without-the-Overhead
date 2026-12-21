@@ -1,0 +1,5 @@
+---
+- name: "routing | render template and apply"
+  arista.eos.eos_config:
+    src: "{{ playbook_dir }}/../templates/arista/routing.j2"
+    save_when: modified

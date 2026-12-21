@@ -1,0 +1,15 @@
+---
+- name: Refuse to push base config without an SNMP community
+  ansible.builtin.assert:
+    that: snmp.community | length > 0
+    fail_msg: "Export NET_SNMP_COMMUNITY first."
+    quiet: true
+- name: Refuse to enable AAA without a TACACS key
+  ansible.builtin.assert:
+    that: tacacs_key | length > 0
+    fail_msg: "aaa_enabled is true but NET_TACACS_KEY is empty."
+    quiet: true
+  when: aaa_enabled | bool
+
+- name: Push base configuration (NTP, DNS, syslog, SNMP, AAA)
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/{{ vendor }}/base.yml"

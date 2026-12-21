@@ -1,0 +1,9 @@
+---
+- name: Run preflight
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/preflight.yml"
+
+- name: Stop here for this device if it is unreachable
+  ansible.builtin.assert:
+    that: reachable | bool
+    fail_msg: "{{ inventory_hostname }} ({{ ansible_host }}) is not reachable"
+    quiet: true

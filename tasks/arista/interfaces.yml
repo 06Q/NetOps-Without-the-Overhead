@@ -1,0 +1,5 @@
+---
+- name: "interfaces | render template and apply"
+  arista.eos.eos_config:
+    src: "{{ playbook_dir }}/../templates/arista/interfaces.j2"
+    save_when: modified

@@ -1,0 +1,17 @@
+
+---
+ansible_network_os: cisco.asa.asa
+ansible_connection: ansible.netcommon.network_cli
+
+ansible_become: true
+ansible_become_method: enable
+
+platform: asa
+vendor: cisco
+device_type: firewall
+role: firewall
+
+show_commands:
+  cpu: show cpu usage
+  memory: show memory
+  logs: show logging

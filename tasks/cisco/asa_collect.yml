@@ -1,0 +1,79 @@
+
+---
+- name: ASA | Initialise health metrics
+  ansible.builtin.set_fact:
+    collect_ok: false
+    collect_partial: false
+    collect_errors: []
+    outputs: {}
+    device_health:
+      cpu: null
+      memory: null
+      interfaces_down: null
+      ospf_neighbors: null
+      bgp_established: null
+
+- name: ASA | Run supported commands
+  cisco.asa.asa_command:
+    commands:
+      - show cpu usage
+      - show memory
+      - show logging
+  register: asa_command_result
+  ignore_errors: true
+  check_mode: false
+
+- name: ASA | Display raw command results
+  ansible.builtin.debug:
+    var: asa_command_result
+
+- name: ASA | Determine successful commands
+  ansible.builtin.set_fact:
+    collect_ok: >-
+      {{
+        asa_command_result is defined
+        and not (asa_command_result.failed | default(false) | bool)
+        and (asa_command_result.stdout | default([]) | length > 0)
+      }}
+
+    outputs:
+      cpu: "{{ asa_command_result.stdout[0] | default('') }}"
+      memory: "{{ asa_command_result.stdout[1] | default('') }}"
+      logs: "{{ asa_command_result.stdout[2] | default('') }}"
+
+    collect_errors: >-
+      {{
+        ['ASA command collection failed']
+        if asa_command_result.failed | default(false) | bool
+        else []
+      }}
+
+- name: ASA | Derive health metrics
+  when: collect_ok | bool
+  ansible.builtin.set_fact:
+    device_health:
+      cpu: >-
+        {{
+          outputs.cpu
+          | regex_findall('CPU utilization for 5 seconds = (\d+)%')
+          | first
+          | default(none)
+        }}
+      memory: >-
+        {{
+          outputs.memory
+          | regex_findall('Used memory:\s+\d+ bytes \((\d+)%\)')
+          | first
+          | default(none)
+        }}
+      interfaces_down: null
+      ospf_neighbors: null
+      bgp_established: null
+
+- name: ASA | Display final collection state
+  ansible.builtin.debug:
+    msg:
+      collect_ok: "{{ collect_ok }}"
+      collect_errors: "{{ collect_errors }}"
+      outputs: "{{ outputs }}"
+      device_health: "{{ device_health }}"

@@ -1,0 +1,71 @@
+---
+# Apply desired state. Always: preflight -> capability check -> backup -> change -> validate.
+#   ansible-playbook playbooks/configure.yml --check --diff     # dry run
+#   ansible-playbook playbooks/configure.yml --tags vlans --limit dist-01
+#   ansible-playbook playbooks/configure.yml --tags vlans -e capability_mode=strict
+#       -> stops if a selected device type cannot do VLANs (default mode just skips it)
+# Tags: base, vlans, interfaces, routing
+- name: Configure network devices
+  hosts: network
+  gather_facts: false
+  serial: "{{ rollout_batch | default(1) }}"
+  max_fail_percentage: 0      # a failed batch aborts the rollout
+  vars_files:
+    - ../data/devices.yml
+    - ../data/capabilities.yml
+    - ../data/vlans.yml
+    - ../data/interfaces.yml
+    - ../data/routing.yml
+  tasks:
+    - name: Preflight
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/require_reachable.yml"
+      tags: [always]
+
+    - name: Capability check (what can this device type configure?)
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/capability_check.yml"
+      vars:
+        feature_tags: {base: [base], vlans: [vlans], interfaces: [interfaces], routing: [ospf, bgp]}
+      tags: [always]
+
+    - name: Backup before change
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/backup.yml"
+      tags: [always]
+
+    - name: Base services (NTP, DNS, syslog, SNMP, AAA)
+      ansible.builtin.include_tasks:
+        file: "{{ playbook_dir }}/../tasks/common/base.yml"
+        apply:
+          tags: [base]
+      tags: [base]
+      when: "'base' in effective_features"
+
+    - name: VLANs
+      ansible.builtin.include_tasks:
+        file: "{{ playbook_dir }}/../tasks/{{ vendor }}/vlans.yml"
+        apply:
+          tags: [vlans]
+      tags: [vlans]
+      when: "'vlans' in effective_features"
+
+    - name: Interfaces
+      ansible.builtin.include_tasks:
+        file: "{{ playbook_dir }}/../tasks/{{ vendor }}/interfaces.yml"
+        apply:
+          tags: [interfaces]
+      tags: [interfaces]
+      when: "'interfaces' in effective_features"
+
+    - name: Routing (OSPF, BGP)
+      ansible.builtin.include_tasks:
+        file: "{{ playbook_dir }}/../tasks/{{ vendor }}/routing.yml"
+        apply:
+          tags: [routing]
+      vars:
+        routing_ospf: "{{ 'ospf' in effective_features }}"
+        routing_bgp: "{{ 'bgp' in effective_features }}"
+      tags: [routing]
+      when: "'ospf' in effective_features or 'bgp' in effective_features"
+
+- name: Post-change validation
+  ansible.builtin.import_playbook: validate.yml
+  tags: [always]

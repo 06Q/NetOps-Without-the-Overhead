@@ -1,0 +1,25 @@
+collection:
+  errors: []
+  successful: true
+device: fw-01
+device_type: firewall
+health:
+  cpu: '0'
+  memory: '32'
+  reachable: true
+interfaces:
+  down: null
+issues: []
+not_applicable:
+- vlans
+- ospf
+- base
+- interfaces
+- mac_table
+- bgp
+role: firewall
+routing:
+  bgp_neighbors: N/A
+  ospf_neighbors: N/A
+status: OK
+vendor: cisco

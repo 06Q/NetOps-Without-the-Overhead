@@ -1,0 +1,22 @@
+---
+# Per-device interface intent. Modes: routed | access | trunk
+#   routed : ip (CIDR)
+#   access : access_vlan
+#   trunk  : allowed_vlans (list)
+# Optional on every interface: description, enabled (default true)
+interfaces:
+  core-01:
+    - { name: GigabitEthernet1/0/1, description: "Link to core-02", mode: routed, ip: 10.1.0.1/30 }
+    - { name: GigabitEthernet1/0/2, description: "Link to dist-01", mode: routed, ip: 10.1.1.1/30 }
+
+  core-02:
+    - { name: ge-0/0/0, description: "Link to core-01", mode: routed, ip: 10.1.0.2/30 }
+    - { name: ge-0/0/1, description: "Link to dist-01", mode: routed, ip: 10.1.2.1/30 }
+
+  dist-01:
+    - { name: Ethernet1, description: "Uplink to core-01", mode: routed, ip: 10.1.1.2/30 }
+    - { name: Ethernet2, description: "Uplink to core-02", mode: routed, ip: 10.1.2.2/30 }
+    - { name: Ethernet10, description: "User access", mode: access, access_vlan: 10 }
+    - { name: Ethernet11, description: "Server access", mode: access, access_vlan: 20 }
+    - { name: Ethernet12, description: "Voice access", mode: access, access_vlan: 30 }
+    - { name: Ethernet20, description: "Trunk to access-01 (not yet cabled)", mode: trunk, allowed_vlans: [10, 20, 30], enabled: false }

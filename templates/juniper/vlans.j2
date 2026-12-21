@@ -1,0 +1,3 @@
+{% for vlan in vlans | sort(attribute='id') %}
+set vlans {{ vlan.name }} vlan-id {{ vlan.id }}
+{% endfor %}

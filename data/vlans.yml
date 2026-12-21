@@ -1,0 +1,9 @@
+---
+# Intent, not commands: "I want VLAN 10 called USERS".
+vlans:
+  - id: 10
+    name: USERS
+  - id: 20
+    name: SERVERS
+  - id: 30
+    name: VOICE

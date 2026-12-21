@@ -1,0 +1,23 @@
+{# effective_features comes from tasks/common/capability_check.yml; without it everything is allowed #}
+{% set can_vlan = 'vlans' in (effective_features | default(['vlans'])) %}
+{% for iface in host_interfaces %}
+interface {{ iface.name }}
+ description {{ iface.description | default(iface.name) }}
+{% if iface.mode == 'routed' %}
+ no switchport
+ ip address {{ iface.ip | ansible.utils.ipaddr('address') }} {{ iface.ip | ansible.utils.ipaddr('netmask') }}
+{% elif iface.mode == 'access' and can_vlan %}
+ switchport mode access
+ switchport access vlan {{ iface.access_vlan }}
+{% elif iface.mode == 'trunk' and can_vlan %}
+ switchport mode trunk
+ switchport trunk allowed vlan {{ iface.allowed_vlans | join(',') }}
+{% elif iface.mode in ['access', 'trunk'] %}
+ ! switchport mode {{ iface.mode }} skipped: VLANs are not supported on this device type
+{% endif %}
+{% if iface.enabled | default(true) %}
+ no shutdown
+{% else %}
+ shutdown
+{% endif %}
+{% endfor %}

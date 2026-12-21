@@ -1,0 +1,52 @@
+---
+# Read-only checks: reachability, VLAN drift vs data/vlans.yml, device health.
+# Only checks what the device type can have: VLAN checks run on switches, not routers; OSPF/BGP
+# counts are reported as N/A where the type does not run them (see data/capabilities.yml).
+# Fails the host on drift (fail_on_drift) or CRITICAL health (fail_on_critical).
+#   ansible-playbook playbooks/validate.yml
+- name: Validate devices against desired state
+  hosts: network
+  gather_facts: false
+  vars_files:
+    - ../data/devices.yml
+    - ../data/capabilities.yml
+    - ../data/vlans.yml
+    - ../data/interfaces.yml
+    - ../data/routing.yml
+  tasks:
+    - name: Reachability
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/require_reachable.yml"
+
+    - name: Capability check (read-only run, so nothing counts as unsupported)
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/capability_check.yml"
+      vars:
+        wanted_features: []
+
+    - name: Gather actual VLANs
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/{{ vendor }}/gather_vlans.yml"
+      when: "'vlans' in effective_features"
+    - name: Normalise VLANs
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/normalise_vlans.yml"
+      when: "'vlans' in effective_features"
+    - name: Detect VLAN drift
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/vlan_drift.yml"
+      when: "'vlans' in effective_features"
+
+    - name: Health check
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/health.yml"
+    - name: Fail on CRITICAL health
+      ansible.builtin.fail:
+        msg: "{{ inventory_hostname }} is CRITICAL: {{ report.issues | join('; ') }}"
+      when:
+        - fail_on_critical | bool
+        - report.status == 'CRITICAL'
+
+- name: Write reports
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    reports_dir: "{{ playbook_dir }}/../reports"
+  tasks:
+    - name: Save reports and print summary
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/write_reports.yml"

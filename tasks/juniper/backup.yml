@@ -1,0 +1,8 @@
+---
+- name: Back up running config
+  junipernetworks.junos.junos_config:
+    backup: true
+    backup_options:
+      dir_path: "{{ backup_dir }}"
+      filename: "{{ inventory_hostname }}.cfg"
+  check_mode: false

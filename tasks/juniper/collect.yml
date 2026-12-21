@@ -1,0 +1,26 @@
+---
+- name: Juniper | run show commands the device type supports (one at a time, so one bad command does not hide the rest)
+  junipernetworks.junos.junos_command:
+    commands: ["{{ item.value }}"]
+    display: text
+  loop: "{{ show_commands | dict2items | rejectattr('key', 'in', skipped_command_keys | default([])) | list }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: _cmd
+  ignore_errors: true
+  check_mode: false
+
+- name: Juniper | record collection result
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/record_collection.yml"
+
+- name: Juniper | derive health metrics
+  when: collect_ok | bool
+  vars:
+    _idle: "{{ (outputs.cpu | regex_findall('Idle\\s+(\\d+) percent') | first | default(100)) | int }}"
+  ansible.builtin.set_fact:
+    device_health:
+      cpu: "{{ 100 - (_idle | int) }}"
+      memory: "{{ (outputs.memory | regex_findall('Memory utilization\\s+(\\d+) percent') | first | default(0)) | int }}"
+      interfaces_down: "{{ (outputs.interfaces | regex_findall(managed_interface_regex, multiline=True) | length) if managed_interfaces | length > 0 else 0 }}"
+      ospf_neighbors: "{{ outputs.ospf | default('') | regex_findall('Full') | length }}"
+      bgp_established: "{{ outputs.bgp | default('') | regex_findall('Establ') | length }}"

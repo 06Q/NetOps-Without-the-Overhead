@@ -1,0 +1,86 @@
+===== interfaces: show ip interface brief =====
+Interface                  IP-Address      OK? Method Status                Protocol
+Ethernet0/0                192.168.123.14  YES manual up                    up      
+FastEthernet1/0            unassigned      YES unset  up                    down    
+FastEthernet1/1            unassigned      YES unset  up                    down    
+FastEthernet1/2            unassigned      YES unset  up                    down    
+FastEthernet1/3            unassigned      YES unset  up                    down    
+FastEthernet1/4            unassigned      YES unset  up                    down    
+FastEthernet1/5            unassigned      YES unset  up                    down    
+FastEthernet1/6            unassigned      YES unset  up                    down    
+FastEthernet1/7            unassigned      YES unset  up                    down    
+FastEthernet1/8            unassigned      YES unset  up                    down    
+FastEthernet1/9            unassigned      YES unset  up                    down    
+FastEthernet1/10           unassigned      YES unset  up                    down    
+FastEthernet1/11           unassigned      YES unset  up                    down    
+FastEthernet1/12           unassigned      YES unset  up                    down    
+FastEthernet1/13           unassigned      YES unset  up                    down    
+FastEthernet1/14           unassigned      YES unset  up                    down    
+FastEthernet1/15           unassigned      YES unset  up                    down    
+Vlan1                      unassigned      YES NVRAM  up                    down
+
+===== arp: show ip arp =====
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  192.168.123.1           7   5254.00b0.63e1  ARPA   Ethernet0/0
+Internet  192.168.123.14          -   c801.58a1.0000  ARPA   Ethernet0/0
+
+===== routes: show ip route =====
+Codes: C - connected, S - static, R - RIP, M - mobile, B - BGP
+       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area 
+       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+       E1 - OSPF external type 1, E2 - OSPF external type 2
+       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2
+       ia - IS-IS inter area, * - candidate default, U - per-user static route
+       o - ODR, P - periodic downloaded static route
+
+Gateway of last resort is 192.168.123.1 to network 0.0.0.0
+
+C    192.168.123.0/24 is directly connected, Ethernet0/0
+S*   0.0.0.0/0 [1/0] via 192.168.123.1
+
+===== ospf: show ip ospf neighbor =====
+(no output: command failed or returned nothing)
+
+===== bgp: show ip bgp summary =====
+% BGP not active
+
+===== cpu: show processes cpu | include CPU utilization =====
+CPU utilization for five seconds: 3%/0%; one minute: 6%; five minutes: 4%
+
+===== memory: show processes memory | include Processor Pool =====
+Processor Pool Total:   57756168 Used:   20060064 Free:   37696104
+
+===== logs: show logging =====
+Syslog logging: enabled (11 messages dropped, 6 messages rate-limited,
+                0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 50 messages logged, xml disabled,
+                     filtering disabled
+    Monitor logging: level debugging, 0 messages logged, xml disabled,
+                     filtering disabled
+    Buffer logging:  disabled, xml disabled,
+                     filtering disabled
+    Logging Exception size (4096 bytes)
+    Count and timestamp logging messages: disabled
+    Persistent logging: disabled
+
+No active filter modules.
+
+ESM: 0 messages dropped
+
+    Trap logging: level informational, 65 message lines logged
+        Logging to 10.0.0.50  (udp port 514,  audit disabled,
+              authentication disabled, encryption disabled, link up),
+              65 message lines logged, 
+              0 message lines rate-limited, 
+              0 message lines dropped-by-MD, 
+              xml disabled, sequence number disabled
+              filtering disabled
+

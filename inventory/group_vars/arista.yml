@@ -1,0 +1,18 @@
+---
+ansible_network_os: arista.eos.eos
+ansible_connection: ansible.netcommon.network_cli
+ansible_become: true
+ansible_become_method: enable
+ansible_become_password: "{{ lookup('ansible.builtin.env', 'NET_ENABLE_PASSWORD') }}"
+
+show_commands:
+  interfaces: show ip interface brief
+  vlans: show vlan
+  mac_table: show mac address-table
+  arp: show ip arp
+  routes: show ip route
+  ospf: show ip ospf neighbor
+  bgp: show ip bgp summary
+  cpu: show processes top once | include Cpu
+  memory: show version | include memory
+  logs: show logging 50

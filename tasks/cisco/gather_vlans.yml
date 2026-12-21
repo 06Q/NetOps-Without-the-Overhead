@@ -1,0 +1,7 @@
+---
+- name: Gather VLANs
+  cisco.ios.ios_vlans:
+    state: gathered
+  register: _vlans
+  check_mode: false
+  

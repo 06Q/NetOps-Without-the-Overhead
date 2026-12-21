@@ -1,0 +1,43 @@
+===== cpu: show processes cpu | include CPU utilization =====
+CPU utilization for 5 seconds = 0%; 1 minute: 0%; 5 minutes: 0%
+
+Virtual platform CPU resources
+------------------------------
+Number of vCPUs              :     1 
+Number of allowed vCPUs      :     0 
+vCPU Status                  :  Noncompliant: Over-provisioned
+
+===== memory: show processes memory | include Processor Pool =====
+Free memory:        1462562280 bytes (68%)
+Used memory:         684921368 bytes (32%)
+-------------     ------------------
+Total memory:       2147483648 bytes (100%)
+
+Virtual platform memory
+-----------------------
+Provisioned       2048 MB 
+Allowed              0 MB 
+Status            Noncompliant: Over-provisioned 
+
+Note: Free memory is the free system memory. Additional memory may
+      be available from memory pools internal to the ASA process.
+      Use 'show memory detail' to see this information, but use it
+      with care since it may cause CPU hogs and packet loss under load.
+
+===== logs: show logging =====
+Syslog logging: disabled
+    Facility: 20
+    Timestamp logging: disabled
+    Hide Username logging: enabled
+    Standby logging: disabled
+    Debug-trace logging: disabled
+    Console logging: disabled
+    Monitor logging: disabled
+    Buffer logging: disabled
+    Trap logging: disabled
+    Permit-hostdown logging: disabled
+    History logging: disabled
+    Device ID: disabled
+    Mail logging: disabled
+    ASDM logging: disabled
+

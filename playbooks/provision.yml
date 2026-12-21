@@ -1,0 +1,36 @@
+---
+# Onboard a NEW device. Prerequisites (done by hand once): management IP, SSH/NETCONF enabled,
+# a user matching NET_USER/NET_PASSWORD. Add the device to data/devices.yml, run
+# `python scripts/inventory.py --write`, then:
+#   ansible-playbook playbooks/provision.yml --limit new-switch-01
+# Applies: backup -> base config -> standard config (VLANs, only where the device type supports them)
+# -> validate. Interfaces and routing are "service" config: apply them afterwards with configure.yml.
+- name: Provision new device
+  hosts: network
+  gather_facts: false
+  serial: "{{ rollout_batch | default(1) }}"
+  max_fail_percentage: 0
+  vars_files:
+    - ../data/devices.yml
+    - ../data/capabilities.yml
+    - ../data/vlans.yml
+    - ../data/interfaces.yml
+    - ../data/routing.yml
+  tasks:
+    - name: Preflight
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/require_reachable.yml"
+    - name: Capability check
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/capability_check.yml"
+      vars:
+        wanted_features: [base, vlans]
+    - name: Initial backup
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/backup.yml"
+    - name: Base configuration
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/base.yml"
+      when: "'base' in effective_features"
+    - name: Standard configuration (VLANs)
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/{{ vendor }}/vlans.yml"
+      when: "'vlans' in effective_features"
+
+- name: Post-provision validation
+  ansible.builtin.import_playbook: validate.yml

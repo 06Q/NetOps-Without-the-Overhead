@@ -1,0 +1,62 @@
+
+---
+- name: Evaluate health rules
+  vars:
+    _h: "{{ device_health | default({}) }}"
+    _ok: "{{ collect_ok | default(false) | bool }}"
+    _bgp_expected: "{{ host_bgp.neighbors | default([]) | length }}"
+    _eff: "{{ effective_features | default([]) }}"
+
+    _cpu: "{{ _h.cpu | default(none) }}"
+    _memory: "{{ _h.memory | default(none) }}"
+
+  ansible.builtin.set_fact:
+    critical_issues: >-
+      {{
+        (['device unreachable'] if not (reachable | default(false) | bool) else [])
+        +
+        (['could not collect device state'] if (reachable | default(false) | bool) and not _ok else [])
+        +
+        (['CPU ' ~ _cpu ~ '%'] if _ok and _cpu is not none and (_cpu | int) >= (health_thresholds.cpu_crit | int) else [])
+        +
+        (['memory ' ~ _memory ~ '%'] if _ok and _memory is not none and (_memory | int) >= (health_thresholds.mem_crit | int) else [])
+      }}
+
+    warning_issues: >-
+      {{
+        (['CPU ' ~ _cpu ~ '%'] if _ok and _cpu is not none and (_cpu | int) >= (health_thresholds.cpu_warn | int) and (_cpu | int) < (health_thresholds.cpu_crit | int) else [])
+        +
+        (['memory ' ~ _memory ~ '%'] if _ok and _memory is not none and (_memory | int) >= (health_thresholds.mem_warn | int) and (_memory | int) < (health_thresholds.mem_crit | int) else [])
+        +
+        ([(_h.interfaces_down | string) ~ ' managed interface(s) down'] if _ok and _h.interfaces_down is defined and (_h.interfaces_down | int) > 0 else [])
+        +
+        (['BGP ' ~ (_h.bgp_established | string) ~ '/' ~ (_bgp_expected | string) ~ ' neighbors established'] if _ok and 'bgp' in _eff and _h.bgp_established is defined and (_h.bgp_established | int) < (_bgp_expected | int) else [])
+        +
+        (['command(s) failed: ' ~ (collect_errors | default([]) | join(', '))] if _ok and (collect_errors | default([]) | length) > 0 else [])
+      }}
+
+- name: Build universal report
+  vars:
+    _h: "{{ device_health | default({}) }}"
+    _eff: "{{ effective_features | default([]) }}"
+  ansible.builtin.set_fact:
+    report:
+      device: "{{ inventory_hostname }}"
+      vendor: "{{ vendor }}"
+      role: "{{ role }}"
+      device_type: "{{ device_type | default('n/a') }}"
+      not_applicable: "{{ na_features | default([]) }}"
+      status: "{{ 'CRITICAL' if critical_issues | length > 0 else ('WARNING' if warning_issues | length > 0 else 'OK') }}"
+      collection:
+        successful: "{{ collect_ok | default(false) | bool }}"
+        errors: "{{ collect_errors | default([]) }}"
+      health:
+        reachable: "{{ reachable | default(false) | bool }}"
+        cpu: "{{ _h.cpu | default('n/a') }}"
+        memory: "{{ _h.memory | default('n/a') }}"
+      interfaces:
+        down: "{{ _h.interfaces_down | default('n/a') }}"
+      routing:
+        ospf_neighbors: "{{ _h.ospf_neighbors | default('n/a') if 'ospf' in _eff else 'N/A' }}"
+        bgp_neighbors: "{{ _h.bgp_established | default('n/a') if 'bgp' in _eff else 'N/A' }}"
+      issues: "{{ critical_issues + warning_issues }}"

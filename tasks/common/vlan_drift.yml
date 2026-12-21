@@ -1,0 +1,66 @@
+
+---
+# Compare desired VLANs with actual VLANs.
+
+- name: Compare desired and actual VLANs
+  vars:
+    _exp_ids: "{{ vlans | map(attribute='id') | map('int') | list }}"
+    _act_ids: "{{ actual_vlans | map(attribute='id') | map('int') | list }}"
+  ansible.builtin.set_fact:
+    vlan_drift:
+      missing: "{{ _exp_ids | difference(_act_ids) | sort }}"
+      unauthorized: >-
+        {{
+          _act_ids
+          | difference(_exp_ids)
+          | difference(drift_ignore_vlans | default([]) | map('int') | list)
+          | sort
+        }}
+      renamed: >-
+        {{
+          actual_vlans
+          | selectattr('id', 'in', _exp_ids)
+          | selectattr('name', 'defined')
+          | selectattr('name', 'ne', '')
+          | selectattr('id', 'defined')
+          | list
+        }}
+
+- name: Build renamed VLAN messages
+  ansible.builtin.set_fact:
+    vlan_drift: >-
+      {{
+        vlan_drift | combine({
+          'renamed': _renamed_messages
+        })
+      }}
+  vars:
+    _renamed_messages: >-
+      {%- set ns = namespace(items=[]) -%}
+      {%- for v in actual_vlans -%}
+        {%- set expected = vlans | selectattr('id', 'equalto', v.id | int) | list -%}
+        {%- if expected | length > 0 and v.name != expected[0].name -%}
+          {%- set ns.items = ns.items + [
+            'VLAN ' ~ v.id ~ ' is named ' ~ v.name ~ ', expected ' ~ expected[0].name
+          ] -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{ ns.items }}
+
+- name: Display VLAN drift details
+  ansible.builtin.debug:
+    msg:
+      - "Missing VLANs: {{ vlan_drift.missing }}"
+      - "Unauthorized VLANs: {{ vlan_drift.unauthorized }}"
+      - "Renamed VLANs: {{ vlan_drift.renamed }}"
+
+- name: Fail on VLAN drift
+  ansible.builtin.fail:
+    msg: "VLAN drift detected on {{ inventory_hostname }}: {{ vlan_drift }}"
+  when:
+    - fail_on_drift | bool
+    - not ansible_check_mode
+    - >-
+      (vlan_drift.missing | length
+      + vlan_drift.unauthorized | length
+      + vlan_drift.renamed | length) > 0

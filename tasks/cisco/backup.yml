@@ -1,0 +1,8 @@
+---
+- name: Back up running config
+  cisco.ios.ios_config:
+    backup: true
+    backup_options:
+      dir_path: "{{ backup_dir }}"
+      filename: "{{ inventory_hostname }}.cfg"
+  check_mode: false

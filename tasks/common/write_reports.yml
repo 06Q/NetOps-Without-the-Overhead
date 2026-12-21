@@ -1,0 +1,36 @@
+---
+# Runs on localhost after the per-device plays.
+- name: Create report directory
+  ansible.builtin.file:
+    path: "{{ reports_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Write one report per device
+  ansible.builtin.copy:
+    content: "{{ hostvars[item].report | to_nice_yaml(indent=2) }}"
+    dest: "{{ reports_dir }}/{{ item }}.yml"
+    mode: "0644"
+  loop: "{{ groups['network'] }}"
+  when: hostvars[item].report is defined
+
+- name: Save raw command output per device
+  ansible.builtin.copy:
+    content: |
+      {% for k, v in hostvars[item].outputs.items() %}
+      ===== {{ k }}: {{ hostvars[item].show_commands[k] }} =====
+      {{ v if v | length > 0 else '(no output: command failed or returned nothing)' }}
+
+      {% endfor %}
+    dest: "{{ reports_dir }}/{{ item }}.raw.txt"
+    mode: "0644"
+  loop: "{{ groups['network'] }}"
+  when:
+    - hostvars[item].outputs is defined
+    - hostvars[item].outputs | length > 0
+
+- name: Summary
+  ansible.builtin.debug:
+    msg: "{{ '%-10s %-9s %s' | format(item, hostvars[item].report.status, hostvars[item].report.issues | join('; ')) }}"
+  loop: "{{ groups['network'] }}"
+  when: hostvars[item].report is defined

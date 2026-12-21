@@ -1,0 +1,127 @@
+===== interfaces: show ip interface brief =====
+Address
+Interface    IP Address         Status Protocol  MTU Owner  
+------------ ------------------ ------ -------- ---- -------
+Management1  192.168.123.11/24  up     up       1500
+
+===== vlans: show vlan =====
+VLAN  Name                             Status    Ports                          
+----- -------------------------------- --------- -------------------------------
+1     default                          active                                   
+10    USERS                            active                                   
+20    SERVERS                          active                                   
+30    VOICE                            active
+
+===== mac_table: show mac address-table =====
+Mac Address Table
+------------------------------------------------------------------
+
+Vlan    Mac Address       Type        Ports      Moves   Last Move
+----    -----------       ----        -----      -----   ---------
+Total Mac Addresses for this criterion: 0
+
+          Multicast Mac Address Table
+------------------------------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       ----        -----
+Total Mac Addresses for this criterion: 0
+
+===== arp: show ip arp =====
+Legend:
+ not learned: Associated MAC address is not present in the MAC address table
+ -: Static (configuration or programmed by feature)
+Address         Age (sec)  Hardware Addr   Interface
+192.168.123.1     0:00:00  5254.00b0.63e1  Management1
+
+===== routes: show ip route =====
+VRF: default
+Source Codes:
+       C - connected, S - static, K - kernel,
+       O - OSPF, O IA - OSPF inter area, O E1 - OSPF external type 1,
+       O E2 - OSPF external type 2, O N1 - OSPF NSSA external type 1,
+       O N2 - OSPF NSSA external type2, O3 - OSPFv3,
+       O3 IA - OSPFv3 inter area, O3 E1 - OSPFv3 external type 1,
+       O3 E2 - OSPFv3 external type 2,
+       O3 N1 - OSPFv3 NSSA external type 1,
+       O3 N2 - OSPFv3 NSSA external type2, B - Other BGP Routes,
+       B I - iBGP, B E - eBGP, R - RIP, I L1 - IS-IS level 1,
+       I L2 - IS-IS level 2, A B - BGP Aggregate,
+       A O - OSPF Summary, NG - Nexthop Group Static Route,
+       V - VXLAN Control Service, M - Martian,
+       DH - DHCP client installed default route,
+       DP - Dynamic Policy Route, L - VRF Leaked,
+       G  - gRIBI, RC - Route Cache Route,
+       CL - CBF Leaked Route
+
+Gateway of last resort:
+ S        0.0.0.0/0 [1/0]
+           via 192.168.123.1, Management1
+
+ C        192.168.123.0/24
+           directly connected, Management1
+
+! IP routing not enabled
+
+===== ospf: show ip ospf neighbor =====
+(no output: command failed or returned nothing)
+
+===== cpu: show processes top once | include Cpu =====
+%Cpu(s):  0.0 us,  0.0 sy,  0.0 ni, 93.8 id,  0.0 wa,  6.2 hi,  0.0 si,  0.0 st
+
+===== memory: show version | include memory =====
+Total memory: 1974544 kB
+Free memory: 429856 kB
+
+===== logs: show logging 50 =====
+Dec 21 01:18:13 localhost Aaa: %AAA-4-REMOTE_LOGIN_DENIED_BY_POLICY: Remote login from 192.168.123.1 denied for user admin due to authentication policy
+Dec 21 01:23:05 localhost Aaa: %AAA-4-REMOTE_LOGIN_DENIED_BY_POLICY: Remote login from 192.168.123.1 denied for user admin due to authentication policy
+Dec 21 01:23:05 localhost Aaa: %AAA-4-REMOTE_LOGIN_DENIED_BY_POLICY: Remote login from 192.168.123.1 denied for user admin due to authentication policy
+Dec 21 01:25:14 localhost ConfigAgent: %SYS-5-CONFIG_E: Enter configuration mode by admin on con0 (UnknownIpAddr)
+Dec 21 01:25:14 localhost ConfigAgent: %SYS-5-CONFIG_I: Configured by admin on con0 (UnknownIpAddr)
+Dec 21 01:25:15 localhost ConfigAgent: %SYS-5-CONFIG_STARTUP: Startup config saved from system:/running-config by admin on con0 (UnknownIpAddr).
+Dec 21 02:33:01 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782038149 on vty4 (192.168.123.1)
+Dec 21 02:33:01 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782038149 on vty4 (192.168.123.1)
+Dec 21 02:33:01 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782038149 on vty4 (192.168.123.1)
+Dec 21 02:33:01 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782038149 on vty4 (192.168.123.1)
+Dec 21 02:33:01 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ABORTED: User admin aborted configuration session ansible_179782038149 on vty4 (192.168.123.1)
+Dec 21 02:34:31 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782047193 on vty4 (192.168.123.1)
+Dec 21 02:34:32 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782047193 on vty4 (192.168.123.1)
+Dec 21 02:34:32 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782047193 on vty4 (192.168.123.1)
+Dec 21 02:34:32 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782047193 on vty4 (192.168.123.1)
+Dec 21 02:34:32 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ABORTED: User admin aborted configuration session ansible_179782047193 on vty4 (192.168.123.1)
+Dec 21 02:39:29 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782076904 on vty4 (192.168.123.1)
+Dec 21 02:39:29 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782076904 on vty4 (192.168.123.1)
+Dec 21 02:39:29 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782076904 on vty4 (192.168.123.1)
+Dec 21 02:39:29 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782076904 on vty4 (192.168.123.1)
+Dec 21 02:39:29 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ABORTED: User admin aborted configuration session ansible_179782076904 on vty4 (192.168.123.1)
+Dec 21 02:40:11 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782081186 on vty4 (192.168.123.1)
+Dec 21 02:40:12 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782081186 on vty4 (192.168.123.1)
+Dec 21 02:40:12 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782081186 on vty4 (192.168.123.1)
+Dec 21 02:40:12 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782081186 on vty4 (192.168.123.1)
+Dec 21 02:40:12 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ABORTED: User admin aborted configuration session ansible_179782081186 on vty4 (192.168.123.1)
+Dec 21 02:40:51 localhost ConfigAgent: %SYS-5-CONFIG_E: Enter configuration mode by admin on con0 (UnknownIpAddr)
+Dec 21 02:41:50 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782091071 on vty4 (192.168.123.1)
+Dec 21 02:41:52 localhost ProcLauncher-1: %LAUNCHER-6-PROCESS_STOP: Configuring process 'IfIndex' to stop in role 'ActiveSupervisor'
+Dec 21 02:41:52 localhost ProcLauncher-1: %LAUNCHER-6-PROCESS_START: Configuring process 'Snmp' to start in role 'ActiveSupervisor'
+Dec 21 02:41:52 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_COMMIT_SUCCESS: User admin committed configuration session ansible_179782091071 successfully on vty4 (192.168.123.1)
+Dec 21 02:41:52 localhost ProcMgr: %PROCMGR-6-COMMAND_RECEIVED: ProcMgr has received 'warm start' command
+Dec 21 02:41:52 localhost ProcMgr: %PROCMGR-6-WORKER_WARMSTART: ProcMgr worker warm start. (PID=2112)
+Dec 21 02:41:52 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782091071 on vty4 (192.168.123.1)
+Dec 21 02:41:52 localhost ProcMgr: %PROCMGR-7-PROCESSES_ADOPTED: ProcMgr (PID=2112) adopted running processes:  (ConfigAgent, PID=2203) (StageMgr, PID=2204) (Fru, PID=2205) (Launcher, PID=2206) (Sysdb, PID=2207) (ProcLauncher-1, PID=2209) (PerfMonitor, PID=2210) (ReloadCauseAgent, PID=2714) (Acl, PID=2715) (KernelNetworkInfo, PID=2716) (Ebra, PID=2717) (Aaa, PID=2718) (SuperServer, PID=2719) (Ira, PID=3007) (Etba, PID=3008) (PhyEthtool-1, PID=3009) (LacpTxAgent, PID=3151) (AgentMonitor, PID=3152) (RouteCache, PID=3159) (ConnectedRoute, PID=3161) (SharedSecretProfile, PID=3162) (IgmpSnooping, PID=3163) (EventMgr, PID=3164) (TopoAgent, PID=3167) (FibServices, PID=3168) (Bfd, PID=3173) (Qos, PID=3174) (L2Rib, PID=3185) (PortSec, PID=3191) (ArfaAegis, PID=3207) (Arp, PID=3208) (Thermostat, PID=3209) (PowerFuse, PID=3230) (McastCommon, PID=3232) (StpTxRx, PID=3245) (KernelFib, PID=3246) (XcvrCentralAgent, PID=3247) (Lag, PID=3253) (RouteInput, PID=3270) (Tunnel, PID=3290) (McastCommon6, PID=3291) (Stp, PID=3292) (ArfaState, PID=3293) (StpTopology, PID=3294) (AgentMonitorWorker-1, PID=3295) (IpRib, PID=3398) (Lldp, PID=3399) (Dot1x, PID=3413)
+Dec 21 02:41:52 localhost ProcMgr: %PROCMGR-6-TERMINATE_RUNNING_PROCESS: Terminating deconfigured/reconfigured process 'IfIndex' (PID=3187)
+Dec 21 02:41:52 localhost ProcMgr: %PROCMGR-7-NEW_PROCESSES: New processes configured to run under ProcMgr control: ['Snmp']
+Dec 21 02:41:52 localhost ProcMgr: %PROCMGR-7-PROCESSES_DECONFIGURED: Processes no longer running under ProcMgr control: ['IfIndex']
+Dec 21 02:41:52 localhost ProcMgr: %PROCMGR-7-WORKER_WARMSTART_DONE: ProcMgr worker warm start done. (PID=2112)
+Dec 21 02:41:52 localhost ProcMgr: %PROCMGR-6-PROCESS_STARTED: 'Snmp' starting with PID=6473 (PPID=2112) -- execing '/usr/bin/Snmp'
+Dec 21 02:41:52 localhost ProcMgr: %PROCMGR-6-PROCESS_TERMINATED: 'IfIndex' (PID=3187, status=-9) has terminated.
+Dec 21 02:41:53 localhost ConfigAgent: %SYS-5-CONFIG_STARTUP: Startup config saved from system:/running-config by admin on vty4 (192.168.123.1).
+Dec 21 02:41:53 localhost ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782091370 on vty4 (192.168.123.1)
+Dec 21 02:41:53 localhost Snmp: %AGENT-6-INITIALIZED: Agent 'Snmp' initialized; pid=6473
+Dec 21 02:41:55 dist-01 ConfigAgent: %SYS-5-CONFIG_SESSION_COMMIT_SUCCESS: User admin committed configuration session ansible_179782091370 successfully on vty4 (192.168.123.1)
+Dec 21 02:41:55 dist-01 ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782091370 on vty4 (192.168.123.1)
+Dec 21 02:41:55 dist-01 ConfigAgent: %SYS-5-CONFIG_STARTUP: Startup config saved from system:/running-config by admin on vty4 (192.168.123.1).
+Dec 21 03:20:49 dist-01 ConfigAgent: %SYS-5-CONFIG_SESSION_ENTERED: User admin entered configuration session ansible_179782324913 on vty4 (192.168.123.1)
+Dec 21 03:20:49 dist-01 ConfigAgent: %SYS-5-CONFIG_SESSION_COMMIT_SUCCESS: User admin committed configuration session ansible_179782324913 successfully on vty4 (192.168.123.1)
+Dec 21 03:20:49 dist-01 ConfigAgent: %SYS-5-CONFIG_SESSION_EXITED: User admin exited configuration session ansible_179782324913 on vty4 (192.168.123.1)
+

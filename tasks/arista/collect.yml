@@ -1,0 +1,27 @@
+---
+- name: Arista | run show commands the device type supports (one at a time, so one bad command does not hide the rest)
+  arista.eos.eos_command:
+    commands: ["{{ item.value }}"]
+  loop: "{{ show_commands | dict2items | rejectattr('key', 'in', skipped_command_keys | default([])) | list }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: _cmd
+  ignore_errors: true
+  check_mode: false
+
+- name: Arista | record collection result
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/../tasks/common/record_collection.yml"
+
+- name: Arista | derive health metrics
+  when: collect_ok | bool
+  vars:
+    _total: "{{ (outputs.memory | regex_findall('Total memory:\\s+(\\d+)') | first | default(1)) | int }}"
+    _free: "{{ (outputs.memory | regex_findall('Free memory:\\s+(\\d+)') | first | default(0)) | int }}"
+    _idle: "{{ (outputs.cpu | regex_findall('([\\d.]+)\\s*id') | first | default(100)) | float }}"
+  ansible.builtin.set_fact:
+    device_health:
+      cpu: "{{ (100 - (_idle | float)) | round | int }}"
+      memory: "{{ (((_total | int) - (_free | int)) * 100) // ([_total | int, 1] | max) }}"
+      interfaces_down: "{{ (outputs.interfaces | regex_findall(managed_interface_regex, multiline=True) | length) if managed_interfaces | length > 0 else 0 }}"
+      ospf_neighbors: "{{ outputs.ospf | default('') | regex_findall('FULL') | length }}"
+      bgp_established: "{{ outputs.bgp | default('') | regex_findall('Estab') | length }}"

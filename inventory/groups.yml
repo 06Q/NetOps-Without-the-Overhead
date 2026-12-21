@@ -1,0 +1,25 @@
+---
+# Hand-written group structure. Membership of vendor_/role_/platform_ groups
+# lives in hosts.yml, which is GENERATED from data/devices.yml.
+#
+# routers / switches / firewalls decide the device TYPE, which decides what the device can configure
+# and validate (data/capabilities.yml). Every role_<x> group must sit under exactly one of them
+# (or the device sets vars: {device_type: ...} in data/devices.yml). `inventory.py --verify` checks this.
+all:
+  children:
+    network:
+      children:
+        cisco: {}
+        juniper: {}
+        arista: {}
+    routers:
+      children:
+        role_core: {}
+        role_edge: {}
+    switches:
+      children:
+        role_distribution: {}
+        role_access: {}
+    firewalls:
+      children:
+        role_firewall: {}

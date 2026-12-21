@@ -1,0 +1,9 @@
+ansible-core>=2.15
+netaddr          # ansible.utils.ipaddr filter (netmask conversion)
+ncclient         # NETCONF for Juniper
+paramiko<4         # SSH for network_cli
+jmespath
+pyyaml
+jinja2
+yamllint
+ansible-lint

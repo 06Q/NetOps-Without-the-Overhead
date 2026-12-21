@@ -1,0 +1,20 @@
+collection:
+  errors: []
+  successful: true
+device: dist-01
+device_type: l3_switch
+health:
+  cpu: 6
+  memory: 78
+  reachable: true
+interfaces:
+  down: 0
+issues: []
+not_applicable:
+- bgp
+role: distribution
+routing:
+  bgp_neighbors: N/A
+  ospf_neighbors: 0
+status: OK
+vendor: arista
