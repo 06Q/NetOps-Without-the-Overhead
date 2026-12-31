@@ -1,4 +1,4 @@
-# NetOps without the overhead
+# network-automation
 
 Multi-vendor (Cisco IOS-XE, Juniper Junos, Arista EOS) network automation built on
 **data -> templates -> Ansible -> Git**.
@@ -117,13 +117,13 @@ under `by_type`. See `docs/capabilities.md`.
 2. `templates/<vendor>/{vlans,interfaces,base,routing}.j2`.
 3. `tasks/<vendor>/{vlans,interfaces,base,routing,backup,gather_vlans,collect}.yml`
    (copy an existing vendor; `collect.yml` must set `collect_ok`, `outputs`, `device_health`).
-4. Add a fixture dir in `tests/fixtures/<vendor>/`, then `python tests/test_parsers.py`.
+4. Add sample `show` output for the vendor to `tests/test_parsers.py`, then run it.
 
 ## Tests (no devices or Ansible needed)
 ```bash
 python scripts/inventory.py --verify   # hosts.yml matches devices.yml; every device resolves to a device type
 python tests/test_capabilities.py         # capability check, N/A reporting, templates, real-device types
-python tests/render_templates.py --show   # render every template for every device
+python tests/render_templates.py --show   # render every template for every lab device; checks device-type rules and `defaults: true` on Cisco tasks
 python tests/test_parsers.py              # health regexes vs. sample show output
 python tests/test_logic.py                # drift detection + status rules
 ```
